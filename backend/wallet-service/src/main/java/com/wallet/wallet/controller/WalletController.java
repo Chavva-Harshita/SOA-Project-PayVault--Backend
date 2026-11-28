@@ -30,7 +30,11 @@ public class WalletController {
     // ============================================================
     // USER-BASED OPERATIONS
     // ============================================================
+    @GetMapping("/admin/all")
+    public ResponseEntity<java.util.List<WalletResponse>> getAllWallets() {
 
+        return ResponseEntity.ok(walletService.getAllWallets());
+    }
     @PostMapping
     public ResponseEntity<WalletResponse> createWallet(
             @RequestBody CreateWalletRequest request,
@@ -51,8 +55,10 @@ public class WalletController {
 
     @PostMapping("/debit")
     public ResponseEntity<WalletResponse> debit(
-            @RequestParam Long userId,
-            @RequestBody DebitRequest request) {
+            @RequestBody DebitRequest request,
+            Authentication authentication) {
+
+        Long userId = getAuthenticatedUserId(authentication);
 
         WalletResponse response =
                 walletService.debit(userId, request);

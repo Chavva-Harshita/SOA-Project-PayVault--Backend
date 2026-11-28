@@ -4,9 +4,10 @@ import com.wallet.auth.entity.User;
 import com.wallet.auth.exception.InvalidCredentialsException;
 import com.wallet.auth.exception.UserAlreadyExistsException;
 import com.wallet.auth.repository.UserRepository;
-
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 public class AuthService {
@@ -15,9 +16,10 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
-    public AuthService(UserRepository userRepository,
-                       PasswordEncoder passwordEncoder,
-                       JwtService jwtService) {
+    public AuthService(
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService) {
 
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
@@ -27,25 +29,19 @@ public class AuthService {
     public User register(String username, String email, String password) {
 
         if (userRepository.existsByUsername(username)) {
-            throw new UserAlreadyExistsException(
-                    "Username already exists"
-            );
+            throw new UserAlreadyExistsException("Username already exists");
         }
 
         if (userRepository.existsByEmail(email)) {
-            throw new UserAlreadyExistsException(
-                    "Email already exists"
-            );
+            throw new UserAlreadyExistsException("Email already exists");
         }
 
         User user = new User();
-
         user.setUsername(username);
         user.setEmail(email);
-
-        // Store BCrypt hash, never the raw password
         user.setPassword(passwordEncoder.encode(password));
 
+        // Public registration always creates a normal user.
         user.setRole("USER");
 
         return userRepository.save(user);
@@ -57,13 +53,9 @@ public class AuthService {
                 .orElseThrow(() ->
                         new InvalidCredentialsException(
                                 "Invalid username or password"
-                        )
-                );
+                        ));
 
-        if (!passwordEncoder.matches(
-                password,
-                user.getPassword())) {
-
+        if (!passwordEncoder.matches(password, user.getPassword())) {
             throw new InvalidCredentialsException(
                     "Invalid username or password"
             );
@@ -71,13 +63,15 @@ public class AuthService {
 
         return jwtService.generateToken(user);
     }
+
     public User getUserByUsername(String username) {
 
         return userRepository.findByUsername(username)
                 .orElseThrow(() ->
-                        new InvalidCredentialsException(
-                                "User not found"
-                        )
-                );
+                        new InvalidCredentialsException("User not found"));
+    }
+
+    public List<User> getAllUsers() {
+        return userRepository.findAll();
     }
 }

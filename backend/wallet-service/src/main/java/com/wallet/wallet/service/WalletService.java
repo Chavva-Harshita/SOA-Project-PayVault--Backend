@@ -1,5 +1,5 @@
 package com.wallet.wallet.service;
-
+import java.util.List;
 import com.wallet.wallet.dto.CreateWalletRequest;
 import com.wallet.wallet.dto.DepositRequest;
 import com.wallet.wallet.dto.WalletResponse;
@@ -19,6 +19,12 @@ public class WalletService {
 
     public WalletService(WalletRepository walletRepository) {
         this.walletRepository = walletRepository;
+    }
+    public List<WalletResponse> getAllWallets() {
+        return walletRepository.findAll()
+                .stream()
+                .map(this::convertToResponse)
+                .toList();
     }
 
     public WalletResponse createWallet(CreateWalletRequest request) {

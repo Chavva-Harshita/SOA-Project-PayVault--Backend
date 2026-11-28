@@ -22,6 +22,12 @@ public class TransactionService {
     private final WalletClient walletClient;
     private final LedgerClient ledgerClient;
     private final ObjectMapper objectMapper;
+    public List<TransactionResponse> getAllTransactions() {
+        return transactionRepository.findAll()
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
 
     public TransactionService(
             TransactionRepository transactionRepository,
@@ -59,13 +65,15 @@ public class TransactionService {
                     "Sender and receiver wallets must be different");
         }
 
-        // Validate sender wallet
+     // Validate sender wallet
 
         String senderWalletJson = walletClient.getWallet(
                 senderWalletId,
                 authorizationHeader);
 
         JsonNode senderWallet = parseJson(senderWalletJson);
+
+        validateWallet(senderWallet, "Sender");
 
         // Validate receiver wallet
 
@@ -75,7 +83,6 @@ public class TransactionService {
 
         JsonNode receiverWallet = parseJson(receiverWalletJson);
 
-        validateWallet(senderWallet, "Sender");
         validateWallet(receiverWallet, "Receiver");
 
         // Check sender balance
