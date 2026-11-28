@@ -1,21 +1,18 @@
 package com.wallet.transaction.client;
 
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
+import com.wallet.transaction.entity.LedgerEntry;
+import com.wallet.transaction.repository.LedgerEntryRepository;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestTemplate;
-
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Component
 public class LedgerClient {
 
-    private final RestTemplate restTemplate;
+    private final LedgerEntryRepository ledgerRepository;
 
-    public LedgerClient(RestTemplate restTemplate) {
-        this.restTemplate = restTemplate;
+    public LedgerClient(LedgerEntryRepository ledgerRepository) {
+        this.ledgerRepository = ledgerRepository;
     }
 
     public String createEntry(
@@ -25,36 +22,17 @@ public class LedgerClient {
             BigDecimal amount,
             BigDecimal balanceAfter) {
 
-        HttpHeaders headers = new HttpHeaders();
-        headers.set("Content-Type", "application/json");
+        LedgerEntry entry = new LedgerEntry();
 
-        String requestBody = """
-                {
-                    "transactionId": %d,
-                    "walletId": %d,
-                    "entryType": "%s",
-                    "amount": %s,
-                    "balanceAfter": %s
-                }
-                """.formatted(
-                    transactionId,
-                    walletId,
-                    entryType,
-                    amount,
-                    balanceAfter
-                );
+        entry.setTransactionId(transactionId);
+        entry.setWalletId(walletId);
+        entry.setEntryType(entryType);
+        entry.setAmount(amount);
+        entry.setBalanceAfter(balanceAfter);
+        entry.setCreatedAt(LocalDateTime.now());
 
-        HttpEntity<String> entity =
-                new HttpEntity<>(requestBody, headers);
+        ledgerRepository.save(entry);
 
-        ResponseEntity<String> response =
-                restTemplate.exchange(
-                        "http://SOAPROJECT-LEDGER-SERVICE/ledger",
-                        HttpMethod.POST,
-                        entity,
-                        String.class
-                );
-
-        return response.getBody();
+        return "Ledger entry saved successfully";
     }
 }
