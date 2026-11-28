@@ -1,7 +1,8 @@
 package com.wallet.wallet.security;
-
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
@@ -23,17 +24,22 @@ public class SecurityConfig {
         http
             .csrf(csrf -> csrf.disable())
             .sessionManagement(session ->
-                    session.sessionCreationPolicy(
-                            SessionCreationPolicy.STATELESS
-                    )
+                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
+            .exceptionHandling(exception -> exception
+            	    .authenticationEntryPoint((request, response, authException) ->
+            	        response.sendError(HttpServletResponse.SC_UNAUTHORIZED)
+            	    )
+            	)
             .authorizeHttpRequests(auth -> auth
-                    .requestMatchers("/wallet/**").authenticated()
-                    .anyRequest().permitAll()
+                .requestMatchers("/wallet/admin/**").hasRole("ADMIN")
+                .requestMatchers("/wallet/**")
+                    .hasAnyRole("USER", "ADMIN")
+                .anyRequest().denyAll()
             )
             .addFilterBefore(
-                    jwtAuthenticationFilter,
-                    UsernamePasswordAuthenticationFilter.class
+                jwtAuthenticationFilter,
+                UsernamePasswordAuthenticationFilter.class
             );
 
         return http.build();

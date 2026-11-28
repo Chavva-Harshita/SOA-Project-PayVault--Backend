@@ -3,7 +3,6 @@ package com.wallet.transaction.controller;
 import com.wallet.transaction.dto.SendMoneyRequest;
 import com.wallet.transaction.dto.TransactionResponse;
 import com.wallet.transaction.service.TransactionService;
-
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -29,7 +28,8 @@ public class TransactionController {
                 transactionService.sendMoney(
                         senderWalletId,
                         request,
-                        authorizationHeader);
+                        authorizationHeader
+                );
 
         return ResponseEntity.ok(response);
     }
@@ -39,7 +39,8 @@ public class TransactionController {
             @RequestParam Long walletId) {
 
         return ResponseEntity.ok(
-                transactionService.getTransactions(walletId));
+                transactionService.getTransactions(walletId)
+        );
     }
 
     @GetMapping("/{id}")
@@ -47,6 +48,15 @@ public class TransactionController {
             @PathVariable Long id) {
 
         return ResponseEntity.ok(
-                transactionService.getTransaction(id));
+                transactionService.getTransaction(id)
+        );
+    }
+
+    @GetMapping("/admin/all")
+    public ResponseEntity<List<TransactionResponse>> getAllTransactions() {
+
+        return ResponseEntity.ok(
+                transactionService.getAllTransactions()
+        );
     }
 }
